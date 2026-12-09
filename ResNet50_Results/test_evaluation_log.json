@@ -1,0 +1,11 @@
+{
+ "lock": {
+  "n_test": 42,
+  "combined_sha256": "40e1620acfc4f32b703b18ecdf07588512960dc23ac190bf392971ae3280cc31",
+  "status": "verified"
+ },
+ "experiment": "E2",
+ "evaluated_at": "2026-12-09 10:42:19",
+ "evaluations_of_test_set": 1,
+ "selection_record_written_at": "2026-12-09 10:40:59"
+}

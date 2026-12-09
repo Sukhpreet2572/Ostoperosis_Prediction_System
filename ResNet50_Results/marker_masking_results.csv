@@ -1,0 +1,11 @@
+analysis,experiment,class,n_images_affected,mean_delta_p,mean_abs_delta_p,max_abs_delta_p,n_prediction_flips,pooled_auc_original,pooled_auc_masked_inputs,pooled_bal_acc_original,pooled_bal_acc_masked_inputs,cv_auc_mean_difference,cv_bal_acc_mean_difference,note
+counterfactual: markers masked at inference only,E1,both,59,0.025159048736812257,0.02519529487240547,0.24663607999999998,0.0,0.8476988067887054,0.8491810568442896,0.720781145779293,0.720781145779293,,,
+counterfactual: markers masked at inference only,E1,Normal,49,0.018558411834644777,0.018602055140767224,0.24663607999999998,0.0,,,,,,,
+counterfactual: markers masked at inference only,E1,Osteoporosis,10,0.05750216955743291,0.05750216955743291,0.13823419999999997,0.0,,,,,,,
+counterfactual: markers masked at inference only,E2,both,59,0.058642390042338906,0.05865231872030501,0.43820162,4.0,0.8659304824723931,0.8672645075224191,0.7835544356332913,0.7943007485362781,,,
+counterfactual: markers masked at inference only,E2,Normal,49,0.05022583157410195,0.05023778651287747,0.43820162,1.0,,,,,,,
+counterfactual: markers masked at inference only,E2,Osteoporosis,10,0.09988352653669998,0.09988352653669998,0.32497586,3.0,,,,,,,
+trained on masked inputs (E3) vs unmasked (E1),E3 vs E1,both,59,0.060592563503709,0.09993759909692936,0.55257468,7.0,,,,,0.010040700040700058,0.061735856735856756,
+trained on masked inputs (E4) vs unmasked (E2),E4 vs E2,both,59,-0.023412762376389867,0.07982564287312205,0.596402772,6.0,,,,,-0.009936914936914953,-0.04598494098494097,
+masking quality review,all,both,69,,,,,,,,,,,"source detector boxes accepted 46, rejected as bone 7; markers missed by the detector and added on review 23; 3 masks overlap the distal tibial shaft (IMG_0006, IMG_0121, IMG_0155: letter replaced by a smooth inpainted patch); 1 non-marker radiopaque object left unmasked (IMG_0133); review by visual inspection, not by a radiologist"
+counterfactual on locked test (selected model),E2,both,10,0.0896346033788,0.0896346033788,0.526497107,2.0,,,,,,,

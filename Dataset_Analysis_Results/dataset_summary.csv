@@ -1,0 +1,46 @@
+metric,value
+Normal valid images,780.0
+Osteopenia valid images,374.0
+Osteoporosis valid images,793.0
+Normal percentage,40.062
+Osteopenia percentage,19.209
+Osteoporosis percentage,40.729
+total files,1947.0
+valid images,1947.0
+corrupted/undecodable supported files,0.0
+unsupported extension files,0.0
+unique SHA-256 images,944.0
+extra exact duplicate files,1003.0
+cross-class exact duplicate groups,79.0
+perceptual candidate pairs (<=5/64 bits),3388.0
+Format JPEG,1681.0
+Format PNG,266.0
+Normal width min,128.0
+Normal width max,2660.0
+Normal width mean,717.3871794871795
+Normal width median,482.0
+Normal height min,256.0
+Normal height max,2660.0
+Normal height mean,1240.551282051282
+Normal height median,1024.0
+Osteopenia width min,1024.0
+Osteopenia width max,5320.0
+Osteopenia width mean,3551.3262032085563
+Osteopenia width median,4360.0
+Osteopenia height min,1024.0
+Osteopenia height max,5320.0
+Osteopenia height mean,3457.048128342246
+Osteopenia height median,3988.0
+Osteoporosis width min,128.0
+Osteoporosis width max,2660.0
+Osteoporosis width mean,817.2635561160151
+Osteoporosis width median,464.0
+Osteoporosis height min,256.0
+Osteoporosis height max,2660.0
+Osteoporosis height mean,991.7906683480454
+Osteoporosis height median,1024.0
+Filename extension .JPG,1494.0
+Filename extension .JPEG,187.0
+Filename extension .PNG,266.0
+Filename extension .BMP,0.0
+Filename extension other,0.0
