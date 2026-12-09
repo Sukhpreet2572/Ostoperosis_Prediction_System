@@ -1,0 +1,62 @@
+DATASET VALIDATION REPORT - two-class knee X-ray pilot (Normal vs Osteoporosis)
+==============================================================================
+Date: 2026-12-08    Random seed: 42    Checks: 27    Failed: 0
+
+RESULT: ALL CHECKS PASSED
+
+[PASS] Pilot selection reproduces the bias-analysis subset without problems
+        276 records
+[PASS] Manifest contains exactly the intended pilot images
+        276 rows, 0 differences
+[PASS] Class counts are 155 Normal / 121 Osteoporosis
+        {'Normal': 155, 'Osteoporosis': 121}
+[PASS] No Osteopenia image in the pilot
+[PASS] One representative per split_group_id
+[PASS] Labels equal the cleaned-manifest labels (no relabelling)
+[PASS] Labels equal the class folder of each cleaned source file
+[PASS] Processed images are stored under their own class
+[PASS] No unresolved label-conflict image or cluster is included
+        0 found
+[PASS] Every pilot split group is single-class in the full cleaned manifest
+[PASS] All processed images are readable lossless PNG files
+        1656 files read
+[PASS] Every processed image is 224x224 (L, or RGB with 3 identical channels)
+[PASS] No image is stretched (aspect ratio preserved to within one pixel of rounding)
+        max relative aspect error 0.0039
+[PASS] No image is enlarged (all resizing is downsampling)
+        0 enlarged
+[PASS] Each image appears exactly once in the split file
+[PASS] No split_group_id appears in more than one partition
+        0 groups cross partitions
+[PASS] Non-representative copies of pilot groups are not used anywhere
+        294 related copies held back
+[PASS] No identical file content (SHA-256) appears in two partitions
+[PASS] Random seed recorded
+        seed [42]
+[PASS] Cross-validation folds keep groups together and never use the test set
+[PASS] Cleaned source files unchanged (SHA-256 before = now = cleaning manifest)
+[PASS] Original archive files unchanged (SHA-256 before = now = cleaning manifest)
+        0 missing
+[PASS] Processed images are stored outside the source directories
+[PASS] Processing parameters documented
+[PASS] Standalone preprocessing.py reproduces every training image bit-for-bit (inference = training)
+        276/276 identical
+[PASS] Test set matches its lock file (same images, same bytes)
+        42 images, combined hash 40e1620acfc4
+[PASS] PyTorch dataset loads processed images (no training performed)
+        batch (8, 3, 224, 224), dtype torch.float32, mean 0.550
+
+SPLIT COUNTS (distinct radiographs)
+------------------------------------
+train       Normal 107 (55.7%)  Osteoporosis 85 (44.3%)   total 192
+validation  Normal 24 (57.1%)  Osteoporosis 18 (42.9%)   total 42
+test        Normal 24 (57.1%)  Osteoporosis 18 (42.9%)   total 42
+all         Normal 155 (56.2%)  Osteoporosis 121 (43.8%)   total 276
+
+IMPORTANT LIMITATIONS
+- Group-level splitting (split_group_id) prevents duplicate and near-duplicate radiographs from crossing partitions.
+  It does NOT establish patient-level independence: patient identifiers are unavailable, so two different
+  radiographs of one patient may still fall into different partitions.
+- Labels are the dataset folder labels. There is no evidence of DXA confirmation.
+- No classification model was trained. The test set is locked (test_set_lock.json) and must not be used until
+  final evaluation.

@@ -1,0 +1,103 @@
+DATASET TRAINING RECOMMENDATIONS
+================================
+Knee X-ray osteoporosis risk classification - pre-training audit (8 December 2026)
+Source: Cleaned_Dataset/ (manifests, split_group_id). No image modified; no model trained.
+
+VERDICT
+-------
+NOT READY for clinically interpretable three-class model development.
+CONDITIONALLY READY for a restricted exploratory pilot: single-knee Normal vs Osteoporosis, with the preprocessing and shortcut controls below.
+
+KEY NUMBERS (distinct radiographs)
+----------------------------------
+Total: 799 files, 505 distinct (Normal 172, Osteopenia 189, Osteoporosis 144).
+Bilateral: Normal 17, Osteopenia 136, Osteoporosis 23. Other/unclear: 0.
+Single-knee: Normal 155, Osteopenia 53, Osteoporosis 121.
+Bilateral, format-matched: Normal 17, Osteopenia 86, Osteoporosis 22.
+Osteopenia-only pixel formats (4860x3988, 4360x5320, 5320x4360): 97 radiographs. 2x-upsampling fingerprint (residual < 0.70): 96 Osteopenia, 0 Normal, 0 Osteoporosis.
+Presentation-only probe, all 505: balanced accuracy 0.76 (permuted 0.31); single-knee N vs OP: 0.74 (permuted 0.50); bilateral format-matched: 0.32.
+
+PREPROCESSING (apply to a derived copy only)
+---------------------------------------------
+1. Undo the 2x upsampling first: Downsample by 2 (area interpolation) the 96 radiographs that carry the upsampling fingerprint, before any other step, so that native detail is comparable across classes. Inspect the 7 unflagged radiographs in Osteopenia-only formats before deciding how to treat them. Re-run the fingerprint afterwards and confirm that the class difference has gone. Without this step the next one cannot work: a fixed resize would keep interpolated texture only in Osteopenia.
+2. Knee region of interest: Crop to the knee joint, from the distal femoral metaphysis to the proximal tibial metaphysis, with a generous margin. A fixed anatomical crop removes most of the size, aspect-ratio and border differences between sources. Keep the full joint, trabecular regions and cortices, because these carry the bone-density signal. Do not crop tightly to the joint space. Build the ROI with a detector or a manually checked bounding box, and save it in a manifest rather than overwriting the images.
+3. Bilateral images: Split each bilateral film at the inter-knee gap into two single-knee images. Both halves keep the parent's split_group_id. Record the laterality as unknown unless markers are legible, and do not mirror one side to match the other without recording it.
+4. Aspect ratio: Preserve the aspect ratio. Letterbox-pad to a square with a constant value, then resize to the network input (e.g. 224 or 384 pixels). Never stretch: stretching would distort trabecular texture differently for tall and wide sources.
+5. Grayscale: Convert to a single luminance channel and replicate it to three channels only at the network input if ImageNet weights are used. This removes the RGB-vs-L file-mode difference.
+6. Border and annotation stripping: Trim uniform black or white borders before cropping, and mask burned-in text, markers and calibration objects if they fall inside the ROI. Border colour is associated with class.
+7. Intensity normalisation: Use per-image robust normalisation (clip to the 1st-99th percentile, then scale to [0, 1]). Optionally apply mild CLAHE, but apply it identically to all classes. Do not histogram-match to a class template. Because absolute brightness may carry genuine density information, run an ablation with and without normalisation.
+8. Uniform re-encoding: Write all derived images as lossless PNG with no metadata, so that format, JPEG quality, DPI and EXIF cannot reach the model through any loader.
+9. Quality checks: Before training, review the flagged images (Section 5) and decide on blur, low contrast, saturation and heavy padding with the clinical lead. Log every exclusion with its reason.
+10. Augmentation: Use small rotations, translations, small scale jitter and mild brightness and contrast changes. Add resolution augmentation (random down-then-up sampling) so that native resolution stops being informative. Do not use vertical flips. Use horizontal flips only if laterality is not a modelled factor.
+
+TRAINING FEASIBILITY
+--------------------
+- Three-class ResNet-50 on all 505
+    Technically possible: Yes. The pipeline is straightforward, but the data are small (144 is the smallest class).
+    Clinically credible:  No. The classes are separable from presentation alone, so performance could not be attributed to bone.
+- Single-knee Normal vs Osteoporosis ResNet-50
+    Technically possible: Yes (155 vs 121, grouped 5-fold CV).
+    Clinically credible:  Only as a pilot, with ROI crop, resolution harmonisation and shortcut controls. Presentation still leaks before preprocessing.
+- Three-class model on single-knee images
+    Technically possible: Yes (155/53/121).
+    Clinically credible:  No, while all single-knee Osteopenia images come from Osteopenia-only upsampled formats.
+- Robustness experiments
+    Technically possible: Yes: preprocessing ablations, resolution and format perturbation, ROI-only vs full image, occlusion of borders.
+    Clinically credible:  Useful for showing the confound, which is a credible finding in itself. They cannot certify clinical robustness.
+- Shortcut tests
+    Technically possible: Yes: train on presentation-only inputs (blurred, masked bone) and on format-matched subsets; inspect saliency.
+    Clinically credible:  Yes, as evidence about the dataset. Strongly recommended before any headline accuracy.
+- Uncertainty estimation (MC dropout, deep ensembles)
+    Technically possible: Yes. Ensembles of 5 are affordable at this size.
+    Clinically credible:  Calibrated only to this data source. Uncertainty does not detect confident shortcut predictions.
+- Calibration (temperature scaling, reliability diagrams, ECE)
+    Technically possible: Yes, on held-out grouped folds.
+    Clinically credible:  Low precision: about 24-38 radiographs per class in each 5-fold test fold. Report confidence intervals.
+- External validation
+    Technically possible: Not with the current data: there is no second source, no site metadata and no patient IDs.
+    Clinically credible:  Essential for any clinical claim. It needs an independent dataset with DXA-confirmed T-scores.
+
+REQUIRED BEFORE ANY CLINICAL CLAIM
+----------------------------------
+1. Do not train a three-class model on the dataset as it stands, and do not report its accuracy as a measure of osteoporosis detection.
+2. If a model is developed now, limit it to single-knee Normal vs Osteoporosis (155 vs 121). Apply the Section 6 preprocessing (ROI crop, aspect-preserving padding, grayscale, robust normalisation, lossless re-encoding, resolution augmentation) and use grouped cross-validation on split_group_id.
+3. Before reporting any accuracy, re-run the presentation probes on the preprocessed images and show that they fall close to chance. Add a bone-masked or blurred control model, and check saliency maps.
+4. Obtain Osteopenia images (and more Normal bilateral images) from the same sources and formats as the other classes, or obtain Osteopenia's original native-resolution files. Until then, Osteopenia cannot be separated from its acquisition pipeline.
+5. Obtain label provenance: DXA T-scores, or at least the clinical definition and the person who assigned each label. Obtain patient identifiers and site or scanner metadata, to support patient-level splits and external validation.
+6. Resolve the label conflicts and perceptual-duplicate decisions still pending from the cleaning stage before freezing any split.
+
+DIRECT ANSWERS
+--------------
+Q: Is three-class ResNet-50 training scientifically defensible now?
+A: No. Osteopenia is confounded with view, resolution, upsampling and file format, and presentation features alone reach balanced accuracy 0.76. A high score would not be interpretable.
+
+Q: Is binary single-knee Normal vs Osteoporosis suitable as an exploratory pilot?
+A: Yes, as a pilot only (155 vs 121). It must use the Section 6 preprocessing and the shortcut controls. Its presentation probe (0.74 vs 0.50 permuted) shows the confound is smaller than in the three-class set, but it is not absent.
+
+Q: Are additional or external data necessary?
+A: Yes. They are needed for any three-class model, for any clinical claim and for external validation. Specifically: Osteopenia from the same sources as the other classes, more Normal bilateral films, DXA-linked labels, and patient and site identifiers.
+
+Q: Which preprocessing strategy?
+A: Reverse the 2x upsampling, then crop the knee ROI (splitting bilateral films into halves that share a group), letterbox-pad with the aspect ratio preserved, convert to single-channel grayscale, apply robust per-image intensity normalisation, re-encode losslessly without metadata, and add resolution augmentation. All of this goes to a derived copy only.
+
+NEXT EXPERIMENTS (in order)
+---------------------------
+1. Researcher sign-off on the pending label conflicts and perceptual-duplicate decisions, then freeze grouped 5-fold splits on split_group_id.
+2. Build the derived, preprocessed copy (Section 6). Re-run the presentation probes and the upsampling fingerprint on it; the target is near-chance probes.
+3. Control models: a classifier trained on bone-masked or heavily blurred images, and one trained on presentation features only. These give a floor that any real model must clearly beat.
+4. The pilot: single-knee Normal vs Osteoporosis ResNet-50 (ImageNet initialisation), grouped 5-fold CV, balanced accuracy and AUC with bootstrap confidence intervals, saliency maps and a calibration report.
+5. Robustness: preprocessing ablations (with and without ROI crop and intensity normalisation), resolution perturbation, and deep-ensemble uncertainty.
+6. Three-class modelling and external validation only after new Osteopenia data, DXA-linked labels and an independent test source are available.
+
+LIMITATIONS
+-----------
+- Labels are folder names; no evidence of DXA confirmation; no T-scores.
+- No patient identifiers: split_group_id prevents duplicate leakage but cannot guarantee patient independence.
+- No site/scanner/date metadata; external validation is impossible with current data.
+- Osteopenia is confounded with view (mostly bilateral), resolution, upsampling and file format.
+- View classification is projection-only (single vs bilateral); laterality was not recorded. 7 medium-confidence calls are flagged.
+- The upsampling threshold (0.70) was set after inspecting the data and is descriptive, not a validated detector.
+- Probe results show information is available to a model; they do not prove a CNN would use it.
+
+Files: dataset_bias_analysis.pdf, image_presentation_manifest.csv, image_dimension_bias_report.csv, class_presentation_distribution.csv,
+       single_knee_subset.csv, bilateral_knee_subset.csv, manual_review_images.csv, subset_feasibility.csv, shortcut_probe_results.csv

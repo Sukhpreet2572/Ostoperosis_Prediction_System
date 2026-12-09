@@ -1,0 +1,10 @@
+{
+ "written_at": "2026-12-08 22:58:21",
+ "status": "written before any training result was inspected",
+ "primary_metric": "mean ROC-AUC over the 5 held-out folds of CV repeat 0 (234 development images; test set not used)",
+ "rule": "best_model = experiment (E1-E4) with the highest mean CV ROC-AUC. If another experiment is within 0.01 of it, the more controlled configuration is preferred (E4 > E3 = E2 > E1; E3 vs E2 tie broken by mean CV balanced accuracy).",
+ "checkpoint": "the fixed-split checkpoint of the selected experiment (lowest validation loss epoch)",
+ "threshold": "0.5 on P(Osteoporosis), never tuned",
+ "test_policy": "the locked test set is opened once, after the selection record is finalised; all four experiments are reported on it for transparency, but the test result is not used to choose between them",
+ "E1u": "class-weighting investigation only; not eligible for selection"
+}

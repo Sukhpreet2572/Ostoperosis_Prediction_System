@@ -1,0 +1,15 @@
+Normal: n=780, mean brightness=73.7, contrast=72.4, sharpness proxy=807.9, modes={'RGB': 657, 'L': 123}, portrait=699, landscape/square=81.
+
+Osteopenia: n=374, mean brightness=57.8, contrast=66.0, sharpness proxy=113.2, modes={'RGB': 312, 'L': 62}, portrait=135, landscape/square=239.
+
+Osteoporosis: n=793, mean brightness=62.3, contrast=67.5, sharpness proxy=739.1, modes={'RGB': 501, 'L': 292}, portrait=623, landscape/square=170.
+
+Brightness, contrast and edge-variance are pixel-level proxies and are not clinical image-quality scores. The sample grid supports review of presentation, orientation, labels and artifacts; automated measurements cannot reliably classify single-knee versus bilateral views or establish acquisition provenance.
+
+Per-class shifts in file properties and image statistics may provide acquisition shortcuts; they are descriptive associations and should be reviewed visually and by source metadata.
+
+No patient or examination identifiers are present in this class-folder structure; filenames were not treated as patient identifiers. Patient-level separation cannot be verified. Obtain a trusted patient/exam mapping and split by patient before evaluation.
+
+Folder labels are not evidence of DXA-confirmed diagnoses. Verify label provenance, inclusion criteria, consent/licensing and source acquisition protocol before publication.
+
+Visual sample observation (10 images per class): Osteopenia samples visibly include bilateral-knee presentations more often, while the Normal and Osteoporosis samples are predominantly single-knee views. This is a qualitative observation from the deterministic sample only; full image-level view-type annotation and radiologist review are required before drawing a population-level conclusion.

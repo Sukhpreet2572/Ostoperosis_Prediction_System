@@ -1,0 +1,44 @@
+FINAL BASELINE RECOMMENDATIONS - ResNet-50, exploratory Normal vs Osteoporosis knee-radiograph pilot
+====================================================================================================
+Exploratory classification of dataset-labelled Normal and Osteoporosis knee radiographs.
+Exploratory binary Normal-versus-Osteoporosis pilot, not a clinically validated diagnostic system.
+
+Selected configuration: E2 resolution aug. (checkpoints/E2_best.pth (fixed split, lowest validation loss); copied to best_model.pth)
+Selection rule: amended multi-criteria rule (selection_rule_amended.json, written 2026-12-09 00:28:17); applied to development CV data only at 2026-12-09 10:40:59.
+Disclosure: The selection rule was amended at 2026-12-09 00:28:17 on the researcher instruction not to select automatically by highest AUC. The amendment was written AFTER the E1 cross-validation fold results of the first (interrupted) pass had been observed (fold ROC-AUC 0.77-0.94) and after the fixed-split validation results of all experiments were known, but BEFORE any E2-E4 cross-validation result existed. The test set had not been opened.
+The original pre-registered rule (written 2026-12-08 22:58:21) would have selected E4.
+
+Cross-validation (5 folds, repeat 0, 234 development images), mean +/- SD:
+  E1: ROC-AUC 0.865 ± 0.070, balanced accuracy 0.722 ± 0.090, sensitivity 0.712 ± 0.230, specificity 0.732 ± 0.132, RSI@40% 0.290
+  E2: ROC-AUC 0.877 ± 0.067, balanced accuracy 0.784 ± 0.078, sensitivity 0.798 ± 0.118, specificity 0.771 ± 0.076, RSI@40% 0.203
+  E3: ROC-AUC 0.875 ± 0.067, balanced accuracy 0.784 ± 0.106, sensitivity 0.750 ± 0.267, specificity 0.817 ± 0.125, RSI@40% 0.283
+  E4: ROC-AUC 0.867 ± 0.059, balanced accuracy 0.738 ± 0.109, sensitivity 0.683 ± 0.228, specificity 0.794 ± 0.064, RSI@40% 0.182
+  No paired comparison distinguishable (Holm-adjusted p = 1.0 for all; exploratory, low power).
+
+Single locked-test evaluation (2026-12-09 10:42:19, SHA-256 lock verified, threshold 0.5, n = 42):
+  ROC-AUC: 0.838 (95% CI 0.701-0.947)
+  PR-AUC (Osteoporosis): 0.791 (95% CI 0.645-0.935)
+  Balanced accuracy: 0.736 (95% CI 0.597-0.861)
+  Accuracy: 0.738 (95% CI 0.595-0.857)
+  Sensitivity / recall (Osteoporosis): 0.722 (95% CI 0.500-0.944)
+  Specificity (= recall Normal): 0.750 (95% CI 0.583-0.917)
+  Precision (Osteoporosis): 0.684 (95% CI 0.526-0.867)
+  F1 (Osteoporosis): 0.703 (95% CI 0.541-0.842)
+  Confusion matrix: TN 18, FP 6, FN 5, TP 13
+
+Key cautions:
+  - Run-to-run (identical configuration, separate process): max per-image |dP| up to 0.13, 3 classification changes / 234. Not negligible; seed variation unmeasured.
+  - Resolution: at 40 % the selected model's CV sensitivity falls 0.80 -> 0.50; robustness to resolution is not evidence that clinical information is preserved.
+  - Markers: masking raises P(Osteoporosis); selected model mean |dP| 0.059 on 59 CV marker images, 2/10 test marker-image classification changes.
+  - Small sample; no confirmed patient-level independence; folder-derived labels, not DXA-confirmed; known acquisition/presentation shortcuts.
+
+Recommendations:
+  1. Treat E2 as the baseline for the next milestone, and report it as an exploratory pilot that reproduces folder labels, not as a diagnostic model.
+  2. Before trusting comparisons between configurations, measure seed-to-seed variation (for example 3-5 seeds of E2 on the same folds), and if possible run CV repeats 1-2. Current margins are within the range that noise could explain.
+  3. Use Deep Ensembles across seeds, which also turns the measured non-determinism into an uncertainty estimate. Evaluate MC Dropout and ensemble uncertainty on the resolution-degraded and marker-masked inputs, to see whether uncertainty rises where shortcuts act.
+  4. Calibrate on development data only. The test set has now been used once and must not be reused for calibration or for model choice.
+  5. Use Grad-CAM to check where attention falls on marker regions and on fine-texture versus coarse anatomy. Interpret the maps cautiously.
+  6. Seek external data with DXA-confirmed labels and patient identifiers. No amount of internal analysis can resolve the label and independence limitations.
+  7. Consider marker masking (E4-style) for any deployment-oriented variant only if a reliable automatic marker pipeline becomes available.
+
+Next milestone (MC Dropout, Deep Ensembles, calibration, Grad-CAM) NOT started - awaiting researcher review and approval.

@@ -1,0 +1,15 @@
+{
+ "written_at": "2026-12-09 00:28:17",
+ "supersedes": "selection_rule_preregistration.json (2026-12-08 22:58:21), on the researcher instruction not to select automatically by highest AUC",
+ "information_available_when_written": "fixed-split validation results of E1-E4/E1u; CV fold results of E1 only (first, interrupted pass); no CV results for E2-E4; test set never opened",
+ "data_used_for_selection": "CV repeat 0 held-out folds (234 development images) only. Fixed validation set used only for early stopping/checkpointing. Test set not used.",
+ "criteria": {
+  "C1_performance_equivalence": "An experiment is performance-equivalent to the best if its mean CV ROC-AUC is no more than 0.02 below the highest mean CV ROC-AUC AND its mean CV balanced accuracy is no more than 0.03 below the highest.",
+  "C2_shortcut_controls": "Among equivalent experiments, prefer lower resolution sensitivity = mean absolute change in P(Osteoporosis) at 40% resolution on held-out folds (averaged over both classes).",
+  "C3_marker_masking_value": "Marker masking (E3/E4) is only preferred if it shows a benefit on development data: its mean CV AUC exceeds the unmasked counterpart (E3 vs E1, E4 vs E2) by more than 0.02, or the unmasked counterpart changes predictions on marker images by mean |dP| >= 0.05 when markers are masked. Otherwise the unmasked counterpart is preferred, because masking needs a reviewed marker annotation for every new image (extra, partly manual preprocessing step).",
+  "C4_stability": "Ties after C2/C3 (resolution sensitivity within 0.02) are broken by lower fold SD of ROC-AUC, then by the simpler configuration (fewer added steps).",
+  "C5_balance": "A configuration whose mean CV sensitivity or specificity is below 0.60 is not selected while an equivalent configuration above 0.60 exists."
+ },
+ "final_test_evaluation_prespecified": "The selected configuration fixed-split checkpoint (lowest validation loss) is evaluated once on the locked 42-image test set after the SHA-256 lock is verified: confusion matrix, accuracy, balanced accuracy, sensitivity, specificity, precision, F1, ROC-AUC, PR-AUC with 95% stratified bootstrap CIs (2000 resamples; one image per split_group_id so group and image resampling coincide), plus the same resolution sweep (100/80/60/40/20%) and marker-mask probe. Threshold 0.5, not tuned. No other experiment is evaluated on the test set.",
+ "statistics": "Experiment comparisons on CV folds use paired fold differences with the Nadeau-Bengio corrected resampled t-test (train/test overlap correction, n_test/n_train = 47/187), Holm-adjusted across the 4 pre-specified comparisons (E1 vs E2, E1 vs E3, E1 vs E4, E2 vs E4), plus a paired bootstrap of the pooled out-of-fold AUC difference. Results are exploratory."
+}

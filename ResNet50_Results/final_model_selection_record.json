@@ -1,0 +1,95 @@
+{
+ "written_at": "2026-12-09 10:40:59",
+ "rule_file": "selection_rule_amended.json",
+ "rule_written_at": "2026-12-09 00:28:17",
+ "cv_complete": true,
+ "cv_mean_roc_auc": {
+  "E1": 0.8648,
+  "E2": 0.8773,
+  "E3": 0.8749,
+  "E4": 0.8674
+ },
+ "cv_sd_roc_auc": {
+  "E1": 0.0699,
+  "E2": 0.0666,
+  "E3": 0.0675,
+  "E4": 0.0594
+ },
+ "cv_mean_balanced_accuracy": {
+  "E1": 0.722,
+  "E2": 0.7844,
+  "E3": 0.7838,
+  "E4": 0.7384
+ },
+ "cv_mean_sensitivity": {
+  "E1": 0.7119,
+  "E2": 0.7976,
+  "E3": 0.7505,
+  "E4": 0.6829
+ },
+ "cv_mean_specificity": {
+  "E1": 0.7322,
+  "E2": 0.7712,
+  "E3": 0.8171,
+  "E4": 0.794
+ },
+ "resolution_sensitivity_index_40pct": {
+  "E1": 0.2903,
+  "E2": 0.2032,
+  "E3": 0.2828,
+  "E4": 0.1824
+ },
+ "marker_probe_mean_abs_delta_p_unmasked_models": {
+  "E1": 0.0252,
+  "E2": 0.0587
+ },
+ "masking_shows_benefit": {
+  "E3": false,
+  "E4": true
+ },
+ "C1_performance_equivalent": [
+  "E2",
+  "E3"
+ ],
+ "C5_balanced": [
+  "E2",
+  "E3"
+ ],
+ "after_C3_masking_rule": [
+  "E2",
+  "E3"
+ ],
+ "after_C2_resolution_sensitivity": [
+  "E2"
+ ],
+ "selected_experiment": "E2",
+ "preregistered_rule_outcome_for_reference": "E4",
+ "test_set_opened_before_this_record": false,
+ "original_rule": {
+  "written_at": "2026-12-08 22:58:21",
+  "status": "written before any training result was inspected",
+  "primary_metric": "mean ROC-AUC over the 5 held-out folds of CV repeat 0 (234 development images; test set not used)",
+  "rule": "best_model = experiment (E1-E4) with the highest mean CV ROC-AUC. If another experiment is within 0.01 of it, the more controlled configuration is preferred (E4 > E3 = E2 > E1; E3 vs E2 tie broken by mean CV balanced accuracy).",
+  "checkpoint": "the fixed-split checkpoint of the selected experiment (lowest validation loss epoch)",
+  "threshold": "0.5 on P(Osteoporosis), never tuned",
+  "test_policy": "the locked test set is opened once, after the selection record is finalised; all four experiments are reported on it for transparency, but the test result is not used to choose between them",
+  "E1u": "class-weighting investigation only; not eligible for selection"
+ },
+ "amended_rule": {
+  "written_at": "2026-12-09 00:28:17",
+  "supersedes": "selection_rule_preregistration.json (2026-12-08 22:58:21), on the researcher instruction not to select automatically by highest AUC",
+  "information_available_when_written": "fixed-split validation results of E1-E4/E1u; CV fold results of E1 only (first, interrupted pass); no CV results for E2-E4; test set never opened",
+  "data_used_for_selection": "CV repeat 0 held-out folds (234 development images) only. Fixed validation set used only for early stopping/checkpointing. Test set not used.",
+  "criteria": {
+   "C1_performance_equivalence": "An experiment is performance-equivalent to the best if its mean CV ROC-AUC is no more than 0.02 below the highest mean CV ROC-AUC AND its mean CV balanced accuracy is no more than 0.03 below the highest.",
+   "C2_shortcut_controls": "Among equivalent experiments, prefer lower resolution sensitivity = mean absolute change in P(Osteoporosis) at 40% resolution on held-out folds (averaged over both classes).",
+   "C3_marker_masking_value": "Marker masking (E3/E4) is only preferred if it shows a benefit on development data: its mean CV AUC exceeds the unmasked counterpart (E3 vs E1, E4 vs E2) by more than 0.02, or the unmasked counterpart changes predictions on marker images by mean |dP| >= 0.05 when markers are masked. Otherwise the unmasked counterpart is preferred, because masking needs a reviewed marker annotation for every new image (extra, partly manual preprocessing step).",
+   "C4_stability": "Ties after C2/C3 (resolution sensitivity within 0.02) are broken by lower fold SD of ROC-AUC, then by the simpler configuration (fewer added steps).",
+   "C5_balance": "A configuration whose mean CV sensitivity or specificity is below 0.60 is not selected while an equivalent configuration above 0.60 exists."
+  },
+  "final_test_evaluation_prespecified": "The selected configuration fixed-split checkpoint (lowest validation loss) is evaluated once on the locked 42-image test set after the SHA-256 lock is verified: confusion matrix, accuracy, balanced accuracy, sensitivity, specificity, precision, F1, ROC-AUC, PR-AUC with 95% stratified bootstrap CIs (2000 resamples; one image per split_group_id so group and image resampling coincide), plus the same resolution sweep (100/80/60/40/20%) and marker-mask probe. Threshold 0.5, not tuned. No other experiment is evaluated on the test set.",
+  "statistics": "Experiment comparisons on CV folds use paired fold differences with the Nadeau-Bengio corrected resampled t-test (train/test overlap correction, n_test/n_train = 47/187), Holm-adjusted across the 4 pre-specified comparisons (E1 vs E2, E1 vs E3, E1 vs E4, E2 vs E4), plus a paired bootstrap of the pooled out-of-fold AUC difference. Results are exploratory."
+ },
+ "disclosure": "The selection rule was amended at 2026-12-09 00:28:17 on the researcher instruction not to select automatically by highest AUC. The amendment was written AFTER the E1 cross-validation fold results of the first (interrupted) pass had been observed (fold ROC-AUC 0.77-0.94) and after the fixed-split validation results of all experiments were known, but BEFORE any E2-E4 cross-validation result existed. The test set had not been opened.",
+ "selected_checkpoint": "checkpoints/E2_best.pth (fixed split, lowest validation loss); copied to best_model.pth"
+}

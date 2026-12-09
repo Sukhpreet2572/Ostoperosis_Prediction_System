@@ -1,0 +1,74 @@
+
+=== audit pre - 2026-12-09 10:40:27 ===
+PASS  E1 fold 0: predictions + history present, 6 probability columns valid, epochs = fixed-split best epoch, held-out ids = cv_folds fold 0
+PASS  E1 fold 1: predictions + history present, 6 probability columns valid, epochs = fixed-split best epoch, held-out ids = cv_folds fold 1
+PASS  E1 fold 2: predictions + history present, 6 probability columns valid, epochs = fixed-split best epoch, held-out ids = cv_folds fold 2
+PASS  E1 fold 3: predictions + history present, 6 probability columns valid, epochs = fixed-split best epoch, held-out ids = cv_folds fold 3
+PASS  E1 fold 4: predictions + history present, 6 probability columns valid, epochs = fixed-split best epoch, held-out ids = cv_folds fold 4
+PASS  E2 fold 0: predictions + history present, 6 probability columns valid, epochs = fixed-split best epoch, held-out ids = cv_folds fold 0
+PASS  E2 fold 1: predictions + history present, 6 probability columns valid, epochs = fixed-split best epoch, held-out ids = cv_folds fold 1
+PASS  E2 fold 2: predictions + history present, 6 probability columns valid, epochs = fixed-split best epoch, held-out ids = cv_folds fold 2
+PASS  E2 fold 3: predictions + history present, 6 probability columns valid, epochs = fixed-split best epoch, held-out ids = cv_folds fold 3
+PASS  E2 fold 4: predictions + history present, 6 probability columns valid, epochs = fixed-split best epoch, held-out ids = cv_folds fold 4
+PASS  E3 fold 0: predictions + history present, 6 probability columns valid, epochs = fixed-split best epoch, held-out ids = cv_folds fold 0
+PASS  E3 fold 1: predictions + history present, 6 probability columns valid, epochs = fixed-split best epoch, held-out ids = cv_folds fold 1
+PASS  E3 fold 2: predictions + history present, 6 probability columns valid, epochs = fixed-split best epoch, held-out ids = cv_folds fold 2
+PASS  E3 fold 3: predictions + history present, 6 probability columns valid, epochs = fixed-split best epoch, held-out ids = cv_folds fold 3
+PASS  E3 fold 4: predictions + history present, 6 probability columns valid, epochs = fixed-split best epoch, held-out ids = cv_folds fold 4
+PASS  E4 fold 0: predictions + history present, 6 probability columns valid, epochs = fixed-split best epoch, held-out ids = cv_folds fold 0
+PASS  E4 fold 1: predictions + history present, 6 probability columns valid, epochs = fixed-split best epoch, held-out ids = cv_folds fold 1
+PASS  E4 fold 2: predictions + history present, 6 probability columns valid, epochs = fixed-split best epoch, held-out ids = cv_folds fold 2
+PASS  E4 fold 3: predictions + history present, 6 probability columns valid, epochs = fixed-split best epoch, held-out ids = cv_folds fold 3
+PASS  E4 fold 4: predictions + history present, 6 probability columns valid, epochs = fixed-split best epoch, held-out ids = cv_folds fold 4
+PASS  E1: every development image held out exactly once  [234 images]
+PASS  E1: no test image in CV predictions
+PASS  E2: every development image held out exactly once  [234 images]
+PASS  E2: no test image in CV predictions
+PASS  E3: every development image held out exactly once  [234 images]
+PASS  E3: no test image in CV predictions
+PASS  E4: every development image held out exactly once  [234 images]
+PASS  E4: no test image in CV predictions
+PASS  fold 0: same held-out images in the same order for E1-E4
+PASS  fold 1: same held-out images in the same order for E1-E4
+PASS  fold 2: same held-out images in the same order for E1-E4
+PASS  fold 3: same held-out images in the same order for E1-E4
+PASS  fold 4: same held-out images in the same order for E1-E4
+PASS  labels identical across experiments for every held-out image
+PASS  fold ROC-AUC and balanced accuracy match an independent sklearn recomputation  [max diff 0.0e+00]
+PASS  Holm family = exactly the 4 pre-specified comparisons, separately for each metric  [metrics ['balanced_accuracy', 'recall_sensitivity_osteoporosis', 'roc_auc', 'specificity']]
+PASS  Holm-adjusted p-values match an independent step-down computation
+PASS  paired fold differences recomputed fold-by-fold (same fold index)
+PASS  resolution-sensitivity index (C2) = mean over classes of mean |dP| at 40 %, recomputed independently  [{'E1': 0.2903, 'E2': 0.2032, 'E3': 0.2828, 'E4': 0.1824}]
+PASS  marker criterion (C3) = mean |dP| on marker images when masked at inference (unmasked models), recomputed  [{'E1': 0.0252, 'E2': 0.0587}]
+PASS  marker images in the CV pool counted once per unmasked model  [59 development images with a reviewed marker]
+PASS  test set not opened (no test evaluation log, no test predictions)
+PASS  E3/E4 marker probe equals their own predictions (inputs already masked), so it is excluded from C3
+
+--- Selection-rule interpretation check (development data only, before the test set was opened) ---
+The amended rule lists C1-C5 but does not fix the order of C2 (resolution sensitivity) and C3 (marker-masking value).
+Implemented order: C1 equivalence -> C5 balance -> C3 masking -> C2 resolution sensitivity (0.02 band) -> C4 AUC SD, then simplicity.
+Interpretation choice: C3 removes a masked configuration with no shown benefit only when its unmasked counterpart is itself in the candidate pool
+(E1 was not performance-equivalent, so E3 stayed a candidate under the implemented reading).
+Sensitivity of the outcome to these choices: implemented = E2; C2 applied before C3 = E2; strict C3 (E3 dropped regardless) = E2.
+The selection does not depend on either interpretation. No code correction was required.
+Deviation disclosed: the original pre-registered rule (selection_rule_preregistration.json) would have selected E4 (E4 mean CV AUC 0.8674 is
+0.0099 below the best, inside its 0.01 band, and that rule preferred the most controlled configuration). The amended rule excludes E4 at C1 because
+its mean CV balanced accuracy (0.7384) is 0.046 below the best (0.7844), outside the 0.03 margin.
+
+=== audit post - 2026-12-09 10:41:27 ===
+PASS  best_model.pth is byte-identical to the selected experiment checkpoint  [E2]
+PASS  checkpoint metadata names the selected experiment
+PASS  checkpoint epoch = epoch with the lowest fixed-split validation loss  [epoch 12]
+PASS  selection record written before any test evaluation
+
+--- Post-test additions (descriptive only; no effect on selection or on the test evaluation) ---
+After the single test evaluation, analyze.noise_vs_configuration() was added to write run_to_run_vs_configuration.csv: the E1 first-pass
+vs rerun differences set against between-configuration differences on the same 234 held-out images (required by the reporting instructions).
+It reads only CV out-of-fold predictions; it does not read test data and does not change any selection input.
+
+--- Code corrections made during the workflow (before selection) ---
+1. CV fold models were not saved, so the full 100/80/60/40/20 % resolution sweep could not be applied to the first-pass folds. The first pass
+   (E1 folds 0-4 complete, E2 interrupted) was archived to runs/cv_first_pass/ and all 20 folds were re-run with RES_LEVELS = 0.8/0.6/0.4/0.2.
+2. float(loss) replaced with loss.item(); dead code removed (no numerical effect).
+3. Cross-process floating-point non-determinism (MKL/oneDNN on CPU) was found by comparing the archived and rerun E1 folds; it is reported as a
+   measured run-to-run noise floor (reproducibility_analysis.csv, run_to_run_vs_configuration.csv). No folds were restarted to remove it.
