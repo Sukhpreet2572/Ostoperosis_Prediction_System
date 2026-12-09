@@ -1,0 +1,84 @@
+# ---------------------------------------------------------------
+# Osteoporosis Prediction System - files that must NOT be published
+# Files are staged selectively; this list is a second safety net.
+# ---------------------------------------------------------------
+
+# --- Environments, caches, editor/tool state ---
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.github/modernize/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Credentials and secrets ---
+.env
+.env.*
+*.pem
+*.key
+secrets*
+credentials*
+
+# --- X-ray datasets (raw, cleaned, processed, derived) ---
+archive (4)/
+archive*/
+Cleaned_Dataset/primary/
+Cleaned_Dataset/manual_review/
+Preprocessing_Results/processed/
+ResNet50_Results/derived_inputs/
+*.zip
+
+# --- Per-image manifests, splits, hashes and review sheets ---
+# (image-level metadata, file paths and split membership incl. the locked test set)
+Cleaned_Dataset/manifests/
+Dataset_Analysis_Results/dataset_files.csv
+Dataset_Analysis_Results/image_metadata.csv
+Dataset_Analysis_Results/duplicate_images.csv
+Dataset_Analysis_Results/corrupted_images.csv
+Dataset_Analysis_Results/sample_images.png
+Dataset_Bias_Analysis/*.csv
+Dataset_Bias_Analysis/manual_review_contact_sheet.png
+Preprocessing_Results/*.csv
+Preprocessing_Results/test_set_lock.json
+Preprocessing_Results/processing_parameters.json
+Preprocessing_Results/crop_review_sheet.png
+Preprocessing_Results/class_sample_grid.png
+Preprocessing_Results/original_vs_processed.png
+Preprocessing_Results/preprocessing_visualization.png
+Preprocessing_Results/brightness_contrast_comparison.png
+Preprocessing_Results/image_resolution_comparison.png
+ResNet50_Results/masked_test_set_lock.json
+ResNet50_Results/marker_masking/
+
+# --- Model checkpoints and large binaries ---
+*.pth
+*.pt
+*.ckpt
+*.pkl
+ResNet50_Results/checkpoints/
+
+# --- Per-image predictions (incl. locked test-set predictions) and run logs ---
+ResNet50_Results/runs/
+
+# --- Intermediate working files and PDF page previews ---
+_work/
+**/_work/
+**/pdf_previews/
+
+# --- Notebooks that embed X-ray images or per-image tables ---
+Dataset_Analysis_Results/dataset_analysis_notebook.ipynb
+Preprocessing_Results/preprocessing_notebook.ipynb
+
+# --- Machine-specific environment dump (contains local paths) ---
+ResNet50_Results/environment_and_verification.json
+
+# --- Duplicate copies of source files kept beside results ---
+Dataset_Analysis_Results/dataset_analysis.py
+ResNet50_Results/training_script.py
+ResNet50_Results/resnet50_training_report.pdf
